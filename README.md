@@ -13,7 +13,7 @@ Un invitado puede tener su propio mensaje: `"mensaje": ["renglón 1", "renglón 
 
 ## Ajustar tamaños y espacios
 Abre `?id=lala&ajustar=1`, mueve los controles, copia el resultado y pégalo en `CONFIG` de `index.html`.
-El mensaje, el nombre, los cupos y el botón se centran solos en la zona bajo la foto; los nombres largos se achican o pasan a dos renglones.
+El nombre, el mensaje, los cupos y el botón (en ese orden) se centran solos en la zona bajo la foto; los nombres largos se achican o pasan a dos renglones.
 Los segundos en que aparece cada pieza están en `CONFIG.segundos`.
 
 ## Video
