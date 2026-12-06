@@ -71,7 +71,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: space-evenly;   /* mismo espacio entre foto, nombre, texto, botón y borde */
       text-align: center;
       pointer-events: none;
     }
@@ -205,8 +205,10 @@
     <video id="video" playsinline preload="auto"></video>
     <div id="bloque">
       <h1 id="nombre" class="pieza"></h1>
-      <p id="mensaje" class="pieza"></p>
-      <p id="cupos" class="pieza"></p>
+      <div id="grupoTexto">
+        <p id="mensaje" class="pieza"></p>
+        <p id="cupos" class="pieza"></p>
+      </div>
       <a id="boton" class="pieza" href="#" target="_blank" rel="noopener">Ver más información</a>
     </div>
     <div id="portada" role="button" aria-label="Abrir la invitación">
@@ -252,7 +254,7 @@
       linkBoton: "https://platypus-497yjd.my.canva.site/boda-feliz-andres-natalia",
 
       // Zona bajo la foto donde se acomoda todo (en % del alto del video)
-      zona: { desde: 60, hasta: 95 },
+      zona: { desde: 58.5, hasta: 95 },   // 58.5 = justo debajo del marco de la foto
 
       // Tamaños (% del ancho del video)
       tamanoMensaje: 3.75,          // igual al texto que tenía el video
@@ -261,9 +263,8 @@
       tamanoBoton: 3.2,
 
       // Espacios entre piezas (% del ancho del video)
-      espacioNombreMensaje: 3,
-      espacioMensajeCupos: 4,
-      espacioCuposBoton: 5,
+      espacioMinimo: 2.5,             // el espacio entre piezas se reparte igual; este es el mínimo
+      espacioMensajeCupos: 3,
 
       // Cuánto se puede recortar el video (arriba + abajo) para llenar la pantalla sin franjas
       recorteMaximo: 0.08,
@@ -290,6 +291,11 @@
 
     // El sobre aparece de inmediato y el video empieza a cargar ya
     video.poster = SOBRE;
+    // Apenas el video tiene su primera imagen, se quita la imagen pequeña para que se vea nítido
+    video.addEventListener("loadedmetadata", () => { if (video.currentTime === 0) video.currentTime = 0.001; }, { once: true });
+    const quitarPoster = () => { if (video.readyState >= 2) video.removeAttribute("poster"); };
+    video.addEventListener("loadeddata", quitarPoster);
+    video.addEventListener("seeked", quitarPoster);
     $("marco").style.background = `url(${SOBRE}) center / cover`;
     const imgSobre = new Image();
     imgSobre.onload = () => pintarLados();
@@ -350,7 +356,8 @@
       for (let f = 1; f >= 0.78; f -= 0.04) {
         maquetarCon(f);
         const alto = $("boton").getBoundingClientRect().bottom - $("nombre").getBoundingClientRect().top;
-        if (alto <= $("bloque").clientHeight + 1) break;
+        const aireMinimo = 4 * CONFIG.espacioMinimo * $("marco").clientWidth / 100;   // 4 espacios entre piezas
+        if (alto + aireMinimo <= $("bloque").clientHeight + 1) break;
       }
     }
     function maquetarCon(f) {
@@ -361,14 +368,12 @@
       const b = $("bloque");
       b.style.top = C.zona.desde + "%";
       // que el botón nunca quede en la parte recortada
-      b.style.bottom = Math.max(100 - C.zona.hasta, recorte * 100 + 6) + "%";
+      b.style.bottom = Math.max(100 - C.zona.hasta, recorte * 100 + 4) + "%";
 
       $("mensaje").style.fontSize = (C.tamanoMensaje) * u + "px";
       $("cupos").style.fontSize = (C.tamanoCupos) * u + "px";
       $("boton").style.fontSize = (C.tamanoBoton) * u + "px";
-      $("mensaje").style.marginTop = (C.espacioNombreMensaje) * u + "px";
       $("cupos").style.marginTop = (C.espacioMensajeCupos) * u + "px";
-      $("boton").style.marginTop = (C.espacioCuposBoton) * u + "px";
 
       // Nombre: una línea si cabe casi a su tamaño; si es largo, dos renglones parejos.
       const n = $("nombre");
@@ -385,7 +390,6 @@
           // Nombre muy largo: dos renglones parejos, del tamaño justo para que quepan
           n.classList.add("dos-lineas");
           n.style.fontSize = (Math.min(base * 0.82, ajustado * 2 * 0.88)) * u + "px";
-          $("mensaje").style.marginTop = ((C.espacioNombreMensaje + 1)) * u + "px";
         }
       }
     }
@@ -478,9 +482,8 @@
         ["Tamaño nombre", () => C.tamanoNombre, (x) => C.tamanoNombre = x, 5, 20, 0.1],
         ["Tamaño cupos", () => C.tamanoCupos, (x) => C.tamanoCupos = x, 2, 8, 0.1],
         ["Tamaño botón", () => C.tamanoBoton, (x) => C.tamanoBoton = x, 2, 6, 0.1],
-        ["Espacio nombre–texto", () => C.espacioNombreMensaje, (x) => C.espacioNombreMensaje = x, -5, 15, 0.5],
-        ["Espacio texto–cupos", () => C.espacioMensajeCupos, (x) => C.espacioMensajeCupos = x, -5, 15, 0.5],
-        ["Espacio cupos–botón", () => C.espacioCuposBoton, (x) => C.espacioCuposBoton = x, 0, 20, 0.5]
+        ["Espacio mínimo", () => C.espacioMinimo, (x) => C.espacioMinimo = x, 0, 10, 0.5],
+        ["Espacio texto–cupos", () => C.espacioMensajeCupos, (x) => C.espacioMensajeCupos = x, -5, 15, 0.5]
       ];
       const caja = $("controles");
       campos.forEach(([texto, leer, poner, min, max, paso]) => {
@@ -500,9 +503,8 @@ tamanoMensaje: ${C.tamanoMensaje},
 tamanoNombre: ${C.tamanoNombre},
 tamanoCupos: ${C.tamanoCupos},
 tamanoBoton: ${C.tamanoBoton},
-espacioNombreMensaje: ${C.espacioNombreMensaje},
-espacioMensajeCupos: ${C.espacioMensajeCupos},
-espacioCuposBoton: ${C.espacioCuposBoton},`;
+espacioMinimo: ${C.espacioMinimo},
+espacioMensajeCupos: ${C.espacioMensajeCupos},`;
       }
       escribir();
       $("copiar").onclick = () => navigator.clipboard.writeText($("salida").value);
