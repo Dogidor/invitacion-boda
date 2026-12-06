@@ -279,18 +279,18 @@
       linkBoton: "https://platypus-497yjd.my.canva.site/boda-feliz-andres-natalia",
 
       // Zona bajo la foto donde se acomoda todo (en % del alto del video)
-      zona: { desde: 60, hasta: 98 },
+      zona: { desde: 60, hasta: 95 },
 
       // Tamaños (% del ancho del video)
       tamanoMensaje: 3.75,          // igual al texto que tenía el video
-      tamanoNombre: 12,             // se achica solo si el nombre no cabe
+      tamanoNombre: 10.5,           // se achica solo si el nombre no cabe
       tamanoCupos: 4,
       tamanoBoton: 3.2,
 
       // Espacios entre piezas (% del ancho del video)
       espacioNombreMensaje: 3,
       espacioMensajeCupos: 4,
-      espacioCuposBoton: 7,
+      espacioCuposBoton: 5,
 
       // Cuánto se puede recortar el video (arriba + abajo) para llenar la pantalla sin franjas
       recorteMaximo: 0.08,
@@ -359,15 +359,23 @@
     video.addEventListener("seeked", pintarLados);
     $("boton").href = CONFIG.linkBoton;
 
+    // Acomoda todo; si no cabe entre la foto y el borde de abajo, lo achica un poco
     function maquetar() {
+      for (let f = 1; f >= 0.78; f -= 0.04) {
+        maquetarCon(f);
+        const alto = $("boton").getBoundingClientRect().bottom - $("nombre").getBoundingClientRect().top;
+        if (alto <= $("bloque").clientHeight + 1) break;
+      }
+    }
+    function maquetarCon(f) {
       const C = CONFIG;
       const ancho = $("marco").clientWidth;
-      const u = ancho / 100;               // 1 % del ancho del video, en px
-      $("marco").style.setProperty("--u", u + "px");
+      const u = ancho / 100 * f;           // 1 % del ancho del video, en px (por el factor)
+      $("marco").style.setProperty("--u", (ancho / 100) + "px");
       const b = $("bloque");
       b.style.top = C.zona.desde + "%";
       // que el botón nunca quede en la parte recortada
-      b.style.bottom = Math.max(100 - C.zona.hasta, recorte * 100 + 3) + "%";
+      b.style.bottom = Math.max(100 - C.zona.hasta, recorte * 100 + 4) + "%";
 
       $("mensaje").style.fontSize = (C.tamanoMensaje) * u + "px";
       $("cupos").style.fontSize = (C.tamanoCupos) * u + "px";
@@ -381,7 +389,7 @@
       const base = inv.tamanoNombre ?? C.tamanoNombre;
       n.classList.remove("dos-lineas");
       n.style.fontSize = (base) * u + "px";
-      const disponible = ancho * 0.9;
+      const disponible = ancho * 0.88;
       const real = n.scrollWidth;
       if (real > disponible) {
         const ajustado = base * disponible / real;
@@ -390,8 +398,8 @@
         } else {
           // Nombre muy largo: dos renglones parejos, del tamaño justo para que quepan
           n.classList.add("dos-lineas");
-          n.style.fontSize = (Math.min(base * 0.85, ajustado * 2 * 0.9)) * u + "px";
-          $("mensaje").style.marginTop = ((C.espacioNombreMensaje + 2)) * u + "px";
+          n.style.fontSize = (Math.min(base * 0.78, ajustado * 2 * 0.85)) * u + "px";
+          $("mensaje").style.marginTop = ((C.espacioNombreMensaje + 1)) * u + "px";
         }
       }
     }
