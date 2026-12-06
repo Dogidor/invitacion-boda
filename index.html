@@ -384,7 +384,7 @@
       $("cupos").style.marginTop = (C.espacioMensajeCupos) * u + "px";
       $("boton").style.marginTop = (C.espacioCuposBoton) * u + "px";
 
-      // Nombre: una línea, achicándolo lo justo. Si quedaría muy pequeño, dos líneas.
+      // Nombre: una línea si cabe casi a su tamaño; si es largo, dos renglones parejos.
       const n = $("nombre");
       const base = inv.tamanoNombre ?? C.tamanoNombre;
       n.classList.remove("dos-lineas");
@@ -393,12 +393,12 @@
       const real = n.scrollWidth;
       if (real > disponible) {
         const ajustado = base * disponible / real;
-        if (ajustado >= base * 0.62) {
+        if (ajustado >= base * 0.8) {
           n.style.fontSize = (ajustado) * u + "px";
         } else {
           // Nombre muy largo: dos renglones parejos, del tamaño justo para que quepan
           n.classList.add("dos-lineas");
-          n.style.fontSize = (Math.min(base * 0.78, ajustado * 2 * 0.85)) * u + "px";
+          n.style.fontSize = (Math.min(base * 0.82, ajustado * 2 * 0.88)) * u + "px";
           $("mensaje").style.marginTop = ((C.espacioNombreMensaje + 1)) * u + "px";
         }
       }
