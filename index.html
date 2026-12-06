@@ -140,20 +140,28 @@
       70%  { box-shadow: 0 0 0 calc(var(--u, 3.9px) * 6) rgba(255, 236, 190, 0); }
       100% { box-shadow: 0 0 0 0 rgba(255, 236, 190, 0); }
     }
-    #pista {
+    /* Si se abrió sola (sin sonido): ícono pequeño para activar la música */
+    #sonido {
       position: absolute;
-      left: 0; right: 0;
-      top: 80%;
-      text-align: center;
-      color: rgba(255, 255, 255, .9);
-      font-family: var(--letra-texto);
-      font-size: calc(var(--u, 3.9px) * 3.6);
-      letter-spacing: .18em;
-      text-shadow: 0 1px 6px rgba(0,0,0,.35);
-      opacity: 0;
-      transition: opacity 1.5s ease;
+      right: calc(var(--u, 3.9px) * 4);
+      bottom: calc(var(--u, 3.9px) * 4);
+      width: calc(var(--u, 3.9px) * 10);
+      height: calc(var(--u, 3.9px) * 10);
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, .6);
+      background: rgba(134, 163, 100, .55);
+      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 5;
+      animation: latido 2.4s ease-in-out infinite;
     }
-    #pista.visible { opacity: 1; }
+    #sonido svg { width: 55%; height: 55%; }
+    #sonido.visible { display: flex; }
+    @keyframes latido { 50% { transform: scale(1.08); } }
     #portada.oculta { opacity: 0; pointer-events: none; }
     html.crema, html.crema body { background: var(--fondo); }
 
@@ -218,8 +226,12 @@
     </div>
     <div id="portada" role="button" aria-label="Abrir la invitación">
       <div id="brillo"></div>
-      <div id="pista">toca el sello</div>
     </div>
+    <button id="sonido" aria-label="Activar la música">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/>
+      </svg>
+    </button>
     <div id="aviso"></div>
   </div>
   <div id="girar">Para ver tu invitación, pon el celular en vertical 📱</div>
@@ -276,7 +288,7 @@
       // Segundo del video en que aparece cada pieza
       segundos: { nombre: 22, mensaje: 23.5, cupos: 25.5, boton: 27 },
       segundoFondoCrema: 3,         // cuando se abre el sobre, las franjas pasan de verde a crema
-      segundosPista: 3.5            // si no han tocado en este tiempo, aparece "toca el sello"
+      segundosAutoAbrir: 5          // si nadie toca el sello en este tiempo, se abre sola (sin sonido)
     };
     /* Por invitado (invitados.json) se puede cambiar:
        "mensaje": ["renglón 1", "renglón 2", ...]   → texto propio
@@ -379,12 +391,27 @@
       });
       video.addEventListener("ended", mostrarTodo);
 
-      const temporizadorPista = setTimeout(() => $("pista").classList.add("visible"), CONFIG.segundosPista * 1000);
-      $("portada").addEventListener("click", () => {
-        clearTimeout(temporizadorPista);
+      // Abrir: con un toque suena la música; si se abre sola, empieza en silencio
+      let abierta = false;
+      function abrir(conToque) {
+        if (abierta) return;
+        abierta = true;
+        clearTimeout(temporizador);
         $("portada").classList.add("oculta");
-        video.play().catch(() => { video.muted = true; video.play(); });
-      }, { once: true });
+        video.muted = !conToque;
+        video.play().catch(() => { video.muted = true; video.play(); })
+          .finally(() => { if (video.muted) $("sonido").classList.add("visible"); });
+      }
+      function activarSonido() {
+        if (!video.muted) return;
+        video.muted = false;
+        video.play().catch(() => {});
+        $("sonido").classList.remove("visible");
+      }
+      const temporizador = modoAjustar ? null : setTimeout(() => abrir(false), CONFIG.segundosAutoAbrir * 1000);
+      $("portada").addEventListener("click", () => abrir(true));
+      $("sonido").addEventListener("click", (e) => { e.stopPropagation(); activarSonido(); });
+      $("marco").addEventListener("click", (e) => { if (abierta && e.target.id !== "boton") activarSonido(); });
 
       if (modoAjustar) prepararPanel();
     }
