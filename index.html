@@ -17,8 +17,8 @@
       --fondo-sobre: #7f8670;      /* franjas mientras se ve el sobre verde del inicio */
       --color-texto: #9a4f4f;      /* rosa viejo del texto del video */
       --color-nombre: #86a364;     /* verde de "Andres & Natalia" */
-      --color-boton: #86a364;
-      --color-boton-hover: #9bb57c;
+      --color-boton: rgba(134, 163, 100, .62);   /* verde con transparencia */
+      --color-boton-hover: rgba(134, 163, 100, .8);
       --letra-nombre: 'Pinyon Script', cursive;  /* caligrafía de los nombres */
       --letra-texto: 'Gilda Display', serif;  /* la misma del video */
     }
@@ -99,7 +99,10 @@
     }
     #boton {
       pointer-events: auto;
-      background: var(--color-boton);
+      background: var(--color-boton);           /* verde con transparencia */
+      border: 1px solid rgba(255, 255, 255, .55);
+      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(3px);
       color: #fff;
       border-radius: 999px;
       padding: .5em 1.5em;
@@ -107,7 +110,7 @@
       font-family: var(--letra-texto);
       letter-spacing: .04em;
       white-space: nowrap;
-      box-shadow: 0 2px 10px rgba(0,0,0,.15);
+      box-shadow: 0 2px 8px rgba(0,0,0,.08);
       visibility: hidden;
     }
     #boton.visible { visibility: visible; }
@@ -208,8 +211,8 @@
   <div class="marco" id="marco">
     <video id="video" playsinline preload="auto"></video>
     <div id="bloque">
-      <p id="mensaje" class="pieza"></p>
       <h1 id="nombre" class="pieza"></h1>
+      <p id="mensaje" class="pieza"></p>
       <p id="cupos" class="pieza"></p>
       <a id="boton" class="pieza" href="#" target="_blank" rel="noopener">Ver más información 🤍</a>
     </div>
@@ -266,12 +269,12 @@
       tamanoBoton: 3.2,
 
       // Espacios entre piezas (% del ancho del video)
-      espacioMensajeNombre: 4,
-      espacioNombreCupos: 1,
+      espacioNombreMensaje: 3,
+      espacioMensajeCupos: 4,
       espacioCuposBoton: 7,
 
       // Segundo del video en que aparece cada pieza
-      segundos: { mensaje: 22, nombre: 24, cupos: 25, boton: 26.5 },
+      segundos: { nombre: 22, mensaje: 23.5, cupos: 25.5, boton: 27 },
       segundoFondoCrema: 3,         // cuando se abre el sobre, las franjas pasan de verde a crema
       segundosPista: 3.5            // si no han tocado en este tiempo, aparece "toca el sello"
     };
@@ -305,8 +308,8 @@
       $("mensaje").style.fontSize = (C.tamanoMensaje) * u + "px";
       $("cupos").style.fontSize = (C.tamanoCupos) * u + "px";
       $("boton").style.fontSize = (C.tamanoBoton) * u + "px";
-      $("nombre").style.marginTop = (C.espacioMensajeNombre) * u + "px";
-      $("cupos").style.marginTop = (C.espacioNombreCupos) * u + "px";
+      $("mensaje").style.marginTop = (C.espacioNombreMensaje) * u + "px";
+      $("cupos").style.marginTop = (C.espacioMensajeCupos) * u + "px";
       $("boton").style.marginTop = (C.espacioCuposBoton) * u + "px";
 
       // Nombre: una línea, achicándolo lo justo. Si quedaría muy pequeño, dos líneas.
@@ -324,7 +327,7 @@
           // Nombre muy largo: dos renglones parejos, del tamaño justo para que quepan
           n.classList.add("dos-lineas");
           n.style.fontSize = (Math.min(base * 0.85, ajustado * 2 * 0.9)) * u + "px";
-          $("cupos").style.marginTop = ((C.espacioNombreCupos + 2.5)) * u + "px";
+          $("mensaje").style.marginTop = ((C.espacioNombreMensaje + 2)) * u + "px";
         }
       }
     }
@@ -334,7 +337,7 @@
       mostradas.add(pieza);
       $(pieza).classList.add("visible");
     }
-    function mostrarTodo() { ["mensaje", "nombre", "cupos", "boton"].forEach(mostrar); }
+    function mostrarTodo() { ["nombre", "mensaje", "cupos", "boton"].forEach(mostrar); }
 
     function avisar(texto) {
       document.documentElement.classList.add("crema");
@@ -369,8 +372,8 @@
       video.addEventListener("timeupdate", () => {
         const t = video.currentTime, s = CONFIG.segundos;
         document.documentElement.classList.toggle("crema", t >= CONFIG.segundoFondoCrema);
-        if (t >= s.mensaje) mostrar("mensaje");
         if (t >= s.nombre) mostrar("nombre");
+        if (t >= s.mensaje) mostrar("mensaje");
         if (t >= s.cupos) mostrar("cupos");
         if (t >= s.boton) mostrar("boton");
       });
@@ -403,8 +406,8 @@
         ["Tamaño nombre", () => C.tamanoNombre, (x) => C.tamanoNombre = x, 5, 20, 0.1],
         ["Tamaño cupos", () => C.tamanoCupos, (x) => C.tamanoCupos = x, 2, 8, 0.1],
         ["Tamaño botón", () => C.tamanoBoton, (x) => C.tamanoBoton = x, 2, 6, 0.1],
-        ["Espacio mensaje–nombre", () => C.espacioMensajeNombre, (x) => C.espacioMensajeNombre = x, -5, 15, 0.5],
-        ["Espacio nombre–cupos", () => C.espacioNombreCupos, (x) => C.espacioNombreCupos = x, -5, 10, 0.5],
+        ["Espacio nombre–texto", () => C.espacioNombreMensaje, (x) => C.espacioNombreMensaje = x, -5, 15, 0.5],
+        ["Espacio texto–cupos", () => C.espacioMensajeCupos, (x) => C.espacioMensajeCupos = x, -5, 15, 0.5],
         ["Espacio cupos–botón", () => C.espacioCuposBoton, (x) => C.espacioCuposBoton = x, 0, 20, 0.5]
       ];
       const caja = $("controles");
@@ -425,8 +428,8 @@ tamanoMensaje: ${C.tamanoMensaje},
 tamanoNombre: ${C.tamanoNombre},
 tamanoCupos: ${C.tamanoCupos},
 tamanoBoton: ${C.tamanoBoton},
-espacioMensajeNombre: ${C.espacioMensajeNombre},
-espacioNombreCupos: ${C.espacioNombreCupos},
+espacioNombreMensaje: ${C.espacioNombreMensaje},
+espacioMensajeCupos: ${C.espacioMensajeCupos},
 espacioCuposBoton: ${C.espacioCuposBoton},`;
       }
       escribir();
@@ -434,7 +437,7 @@ espacioCuposBoton: ${C.espacioCuposBoton},`;
       $("verAparicion").onclick = () => {
         mostradas.clear();
         document.querySelectorAll(".pieza").forEach(p => p.classList.remove("visible"));
-        video.currentTime = Math.max(0, C.segundos.mensaje - 1);
+        video.currentTime = Math.max(0, C.segundos.nombre - 1);
         video.play().catch(() => { video.muted = true; video.play(); });
       };
       $("portada").classList.add("oculta");
