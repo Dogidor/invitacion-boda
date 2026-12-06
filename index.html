@@ -113,38 +113,44 @@
     #boton.visible { visibility: visible; }
     #boton:hover { background: var(--color-boton-hover); }
 
-    /* Pantalla inicial "toca para abrir" */
+    /* Pantalla inicial: solo el sobre. El sello brilla suave para invitar a tocar
+       (los celulares no dejan sonar la música sin un toque). */
     #portada {
       position: absolute;
       inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      padding-bottom: 14%;
-      gap: calc(var(--u, 3.9px) * 2);
-      background: linear-gradient(to top, rgba(40,46,30,.55), rgba(40,46,30,0) 45%);
-      color: #fff;
-      font-family: var(--letra-texto);
-      text-align: center;
       cursor: pointer;
       transition: opacity .6s ease;
     }
-    #portada .saludo {
-      font-family: var(--letra-nombre);
-      font-size: calc(var(--u, 3.9px) * 12);
-      line-height: 1.6;
-      white-space: nowrap;
-      text-shadow: 0 1px 8px rgba(0,0,0,.35);
+    #brillo {
+      position: absolute;
+      left: 50%;
+      top: var(--sello-y, 51.3%);       /* centro del sello en el video */
+      width: var(--sello-ancho, 52%);   /* tamaño del sello */
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      box-shadow: 0 0 0 0 rgba(255, 236, 190, .7);
+      animation: brillo 2.4s ease-in-out infinite;
     }
-    #portada .accion {
-      font-size: calc(var(--u, 3.9px) * 4.2);
-      border: 1px solid rgba(255,255,255,.8);
-      border-radius: 999px;
-      padding: .6em 1.4em;
-      animation: latido 2s ease-in-out infinite;
+    @keyframes brillo {
+      0%   { box-shadow: 0 0 0 0 rgba(255, 236, 190, .7); }
+      70%  { box-shadow: 0 0 0 calc(var(--u, 3.9px) * 6) rgba(255, 236, 190, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 236, 190, 0); }
     }
-    @keyframes latido { 50% { transform: scale(1.05); } }
+    #pista {
+      position: absolute;
+      left: 0; right: 0;
+      top: 80%;
+      text-align: center;
+      color: rgba(255, 255, 255, .9);
+      font-family: var(--letra-texto);
+      font-size: calc(var(--u, 3.9px) * 3.6);
+      letter-spacing: .18em;
+      text-shadow: 0 1px 6px rgba(0,0,0,.35);
+      opacity: 0;
+      transition: opacity 1.5s ease;
+    }
+    #pista.visible { opacity: 1; }
     #portada.oculta { opacity: 0; pointer-events: none; }
     html.crema, html.crema body { background: var(--fondo); }
 
@@ -207,9 +213,9 @@
       <p id="cupos" class="pieza"></p>
       <a id="boton" class="pieza" href="#" target="_blank" rel="noopener">Ver más información 🤍</a>
     </div>
-    <div id="portada">
-      <div class="saludo" id="saludo"></div>
-      <div class="accion">Toca para abrir tu invitación 💌</div>
+    <div id="portada" role="button" aria-label="Abrir la invitación">
+      <div id="brillo"></div>
+      <div id="pista">toca el sello</div>
     </div>
     <div id="aviso"></div>
   </div>
@@ -266,7 +272,8 @@
 
       // Segundo del video en que aparece cada pieza
       segundos: { mensaje: 22, nombre: 24, cupos: 25, boton: 26.5 },
-      segundoFondoCrema: 3          // cuando se abre el sobre, las franjas pasan de verde a crema
+      segundoFondoCrema: 3,         // cuando se abre el sobre, las franjas pasan de verde a crema
+      segundosPista: 3.5            // si no han tocado en este tiempo, aparece "toca el sello"
     };
     /* Por invitado (invitados.json) se puede cambiar:
        "mensaje": ["renglón 1", "renglón 2", ...]   → texto propio
@@ -320,11 +327,6 @@
           $("cupos").style.marginTop = ((C.espacioNombreCupos + 2.5)) * u + "px";
         }
       }
-
-      // Saludo de la pantalla inicial: siempre en una línea
-      const s = $("saludo");
-      s.style.fontSize = (12 * u) + "px";
-      if (s.scrollWidth > disponible) s.style.fontSize = ((12 * disponible / s.scrollWidth)) * u + "px";
     }
 
     function mostrar(pieza) {
@@ -358,7 +360,6 @@
       $("mensaje").replaceChildren(...lineas.flatMap((l, i) => i ? [document.createElement("br"), l] : [l]));
       $("nombre").textContent = inv.nombre;
       $("cupos").textContent = cupos === 1 ? "1 cupo" : `${cupos} cupos`;
-      $("saludo").textContent = inv.nombre;
       video.src = inv.video || CONFIG.video;
 
       maquetar();
@@ -375,7 +376,9 @@
       });
       video.addEventListener("ended", mostrarTodo);
 
+      const temporizadorPista = setTimeout(() => $("pista").classList.add("visible"), CONFIG.segundosPista * 1000);
       $("portada").addEventListener("click", () => {
+        clearTimeout(temporizadorPista);
         $("portada").classList.add("oculta");
         video.play().catch(() => { video.muted = true; video.play(); });
       }, { once: true });
