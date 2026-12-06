@@ -2,188 +2,446 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Invitación con animación</title>
-  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Natalia y Andrés · 24 · 04 · 2027</title>
+  <meta property="og:title" content="¡Nos casamos! Natalia y Andrés" />
+  <meta property="og:description" content="Abre tu invitación personalizada 💌" />
+  <meta name="theme-color" content="#efebe4" />
+  <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Gilda+Display&display=swap" rel="stylesheet">
   <style>
-    body {
-      margin: 0;
-      background: #000;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      cursor: pointer;
+    /* ================================================================
+       COLORES Y LETRAS
+       ================================================================ */
+    :root {
+      --fondo: #efebe4;            /* franjas a los lados del video: crema del video */
+      --fondo-sobre: #7f8670;      /* franjas mientras se ve el sobre verde del inicio */
+      --color-texto: #9a4f4f;      /* rosa viejo del texto del video */
+      --color-nombre: #86a364;     /* verde de "Andres & Natalia" */
+      --color-boton: #86a364;
+      --color-boton-hover: #9bb57c;
+      --letra-nombre: 'Pinyon Script', cursive;  /* caligrafía de los nombres */
+      --letra-texto: 'Gilda Display', serif;  /* la misma del video */
     }
-    .video-wrapper {
-      width: 100%;
-      max-width: 1280px;
-      aspect-ratio: 16/9;
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--fondo-sobre);
+      transition: background-color 1.2s ease;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;                /* navegadores viejos */
+      height: 100dvh;               /* alto real visible en el celular (sin barras) */
+    }
+    /* El marco tiene la proporción exacta del video, así todo cae
+       siempre en el mismo punto del video en cualquier pantalla. */
+    .marco {
       position: relative;
+      aspect-ratio: var(--proporcion, 1125 / 2436);
+      height: 100vh;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: calc(100vw / var(--proporcion, 0.4618));
       overflow: hidden;
     }
     video {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
+      object-fit: cover;
       display: block;
     }
-    #overlay {
+
+    /* Zona bajo la foto donde va todo el texto: se centra sola
+       según lo largo del nombre y del mensaje. */
+    #bloque {
       position: absolute;
-      top: 0; left: 0; width: 100%; height: 100%;
-      display: none;
-      color: #fff;
+      left: 0; right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       text-align: center;
-      opacity: 0;
-      animation: fadeIn 2s ease forwards;
+      pointer-events: none;
     }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
+    .pieza { opacity: 0; margin: 0; }
+    .pieza.visible { animation: aparecer 1.8s ease forwards; }
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(calc(var(--u, 3.9px) * 1.5)); }
+      to   { opacity: 1; transform: none; }
     }
-    #nombre, #texto-cupos {
+    #mensaje {
+      font-family: var(--letra-texto);
+      color: var(--color-texto);
+      line-height: 1.78;
+      letter-spacing: .1em;
       font-weight: normal;
-      text-shadow: none;
     }
     #nombre {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 2.8rem;
-      color: #92aa67;
-      font-family: 'Great Vibes', cursive;
+      font-family: var(--letra-nombre);
+      color: var(--color-nombre);
+      font-weight: normal;
+      line-height: 1.35;
+      white-space: nowrap;
+      max-width: 92%;
     }
-    #texto-cupos {
-      position: absolute;
-      top: 85%;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 1.5rem;
-      color: #92aa67;
-      font-family: 'Great Vibes', cursive;
+    #nombre.dos-lineas { white-space: normal; line-height: 1.2; text-wrap: balance; }
+    #cupos {
+      font-family: var(--letra-texto);
+      color: var(--color-texto);
+      letter-spacing: .14em;
     }
-    #boton-informacion {
-      position: absolute;
-      top: 92%;
-      left: 50%;
-      transform: translateX(-50%);
-      background-color: #9FB477;
+    #boton {
+      pointer-events: auto;
+      background: var(--color-boton);
       color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 8px 18px;
+      border-radius: 999px;
+      padding: .5em 1.5em;
       text-decoration: none;
-      font-size: 0.9rem;
-      font-family: 'Playfair Display', serif;
-      transition: background-color 0.3s ease;
+      font-family: var(--letra-texto);
+      letter-spacing: .04em;
+      white-space: nowrap;
+      box-shadow: 0 2px 10px rgba(0,0,0,.15);
+      visibility: hidden;
     }
-    #boton-informacion:hover {
-      background-color: #B5C98E;
+    #boton.visible { visibility: visible; }
+    #boton:hover { background: var(--color-boton-hover); }
+
+    /* Pantalla inicial "toca para abrir" */
+    #portada {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 14%;
+      gap: calc(var(--u, 3.9px) * 2);
+      background: linear-gradient(to top, rgba(40,46,30,.55), rgba(40,46,30,0) 45%);
+      color: #fff;
+      font-family: var(--letra-texto);
+      text-align: center;
+      cursor: pointer;
+      transition: opacity .6s ease;
     }
-    @media (max-width: 767px) {
-      body {
-        margin: 0;
-        height: 100dvh;
-        overflow: hidden;
-        display: block;
-      }
-      .video-wrapper {
-        width: 100vw;
-        height: 100dvh;
-      }
-      video {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-      #nombre {
-        font-size: 9vw; /* tamaño uniforme en celular */
-        left: 50%;
-        transform: translateX(-50%);
-      }
-      #texto-cupos {
-        font-size: 7vw;
-        top: 88%;
-        left: 50%;
-        transform: translateX(-50%);
-      }
-      #boton-informacion {
-        font-size: 3.5vw;
-        padding: 2vw 4vw;
-        top: 93.5%;
-        left: 50%;
-        transform: translateX(-50%);
-        background-color: #9FB477;
-      }
-      #boton-informacion:hover {
-        background-color: #B5C98E;
+    #portada .saludo {
+      font-family: var(--letra-nombre);
+      font-size: calc(var(--u, 3.9px) * 12);
+      line-height: 1.6;
+      white-space: nowrap;
+      text-shadow: 0 1px 8px rgba(0,0,0,.35);
+    }
+    #portada .accion {
+      font-size: calc(var(--u, 3.9px) * 4.2);
+      border: 1px solid rgba(255,255,255,.8);
+      border-radius: 999px;
+      padding: .6em 1.4em;
+      animation: latido 2s ease-in-out infinite;
+    }
+    @keyframes latido { 50% { transform: scale(1.05); } }
+    #portada.oculta { opacity: 0; pointer-events: none; }
+    html.crema, html.crema body { background: var(--fondo); }
+
+    #aviso {
+      display: none;
+      position: absolute;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      padding: 10%;
+      text-align: center;
+      color: var(--color-texto);
+      font-family: var(--letra-texto);
+      font-size: calc(var(--u, 3.9px) * 4.5);
+      background: var(--fondo);
+    }
+
+    /* Celular acostado: pedir que lo pongan vertical */
+    #girar { display: none; }
+    @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+      #girar {
+        display: flex; position: fixed; inset: 0; z-index: 20;
+        align-items: center; justify-content: center; text-align: center; padding: 24px;
+        background: var(--fondo); color: var(--color-texto);
+        font: 18px/1.5 var(--letra-texto); letter-spacing: .05em;
       }
     }
+
+    /* Panel del modo ajustar (solo con &ajustar=1) */
+    #panel {
+      display: none;
+      position: fixed;
+      right: 12px; top: 12px;
+      width: 290px;
+      max-height: calc(100dvh - 24px);
+      overflow: auto;
+      background: rgba(255,255,255,.96);
+      color: #222;
+      font: 13px/1.35 system-ui, sans-serif;
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 6px 24px rgba(0,0,0,.3);
+      z-index: 10;
+    }
+    #panel h3 { margin: 0 0 6px; font-size: 14px; }
+    #panel label { display: block; margin-top: 8px; }
+    #panel input[type=range] { width: 100%; }
+    #panel textarea { width: 100%; height: 150px; font: 11px monospace; margin-top: 6px; }
+    #panel button { margin-top: 6px; padding: 6px 10px; border-radius: 8px; border: 1px solid #999; background: #f4f4f4; cursor: pointer; }
+    #panel .nota { color: #666; font-size: 12px; margin-top: 6px; }
+    @media (max-width: 700px) { #panel { left: 8px; right: 8px; width: auto; top: auto; bottom: 8px; max-height: 45dvh; } }
   </style>
 </head>
 <body>
-  <div class="video-wrapper">
-    <video id="video" playsinline>
-      <source id="videoSource" src="Singular.Mp4.mp4" type="video/mp4" />
-    </video>
-    <section id="overlay">
-      <h1 id="nombre"></h1>
-      <p><span id="texto-cupos"></span></p>
-      <a id="boton-informacion" href="https://platypus-497yjd.my.canva.site/boda-feliz-andres-natalia">
-        Ver más información 🤍
-      </a>
-    </section>
+  <div class="marco" id="marco">
+    <video id="video" playsinline preload="auto"></video>
+    <div id="bloque">
+      <p id="mensaje" class="pieza"></p>
+      <h1 id="nombre" class="pieza"></h1>
+      <p id="cupos" class="pieza"></p>
+      <a id="boton" class="pieza" href="#" target="_blank" rel="noopener">Ver más información 🤍</a>
+    </div>
+    <div id="portada">
+      <div class="saludo" id="saludo"></div>
+      <div class="accion">Toca para abrir tu invitación 💌</div>
+    </div>
+    <div id="aviso"></div>
   </div>
+  <div id="girar">Para ver tu invitación, pon el celular en vertical 📱</div>
+
+  <div id="panel">
+    <h3>Ajustar <button id="plegar" style="float:right;margin:0;padding:2px 8px">ocultar</button></h3>
+    <div id="cuerpoPanel">
+      <div id="controles"></div>
+      <button id="verAparicion">▶ Ver la animación</button>
+      <label>Pega esto en <b>CONFIG</b> de index.html:</label>
+      <textarea id="salida" readonly></textarea>
+      <button id="copiar">Copiar</button>
+      <div class="nota">Alturas en % del alto del video (0 = arriba). Tamaños en % del ancho.</div>
+    </div>
+  </div>
+
   <script>
-    async function cargarInvitado() {
-      const id = new URLSearchParams(window.location.search).get("id");
-      if (!id) return;
-      try {
-        // añadimos ?v=3 para forzar versión nueva
-        const respuesta = await fetch("invitados.json?v=3");
-        const invitados = await respuesta.json();
-        const invitado = invitados[id];
-        if (!invitado) {
-          console.error("Invitado no encontrado en invitados.json");
-          return;
+    /* ================================================================
+       CONFIGURACIÓN — lo que más vas a tocar
+       ================================================================ */
+    const CONFIG = {
+      video: "video.mp4",
+      proporcion: 1125 / 2436,      // ancho / alto del video de Canva
+
+      // Textos (cada línea es un renglón, como en Canva)
+      mensajeUno: [
+        "Esta historia no sería la misma sin ti.",
+        "Por eso, nos hace mucha ilusión que nos",
+        "acompañes a celebrar nuestro gran día,",
+        "y hemos reservado para ti:"
+      ],
+      mensajeVarios: [
+        "Esta historia no sería la misma sin",
+        "ustedes. Por eso, nos hace mucha ilusión",
+        "que nos acompañen a celebrar nuestro",
+        "gran día, y hemos reservado:"
+      ],
+      linkBoton: "https://platypus-497yjd.my.canva.site/boda-feliz-andres-natalia",
+
+      // Zona bajo la foto donde se acomoda todo (en % del alto del video)
+      zona: { desde: 60, hasta: 98 },
+
+      // Tamaños (% del ancho del video)
+      tamanoMensaje: 3.75,          // igual al texto que tenía el video
+      tamanoNombre: 12,             // se achica solo si el nombre no cabe
+      tamanoCupos: 4,
+      tamanoBoton: 3.2,
+
+      // Espacios entre piezas (% del ancho del video)
+      espacioMensajeNombre: 4,
+      espacioNombreCupos: 1,
+      espacioCuposBoton: 7,
+
+      // Segundo del video en que aparece cada pieza
+      segundos: { mensaje: 22, nombre: 24, cupos: 25, boton: 26.5 },
+      segundoFondoCrema: 3          // cuando se abre el sobre, las franjas pasan de verde a crema
+    };
+    /* Por invitado (invitados.json) se puede cambiar:
+       "mensaje": ["renglón 1", "renglón 2", ...]   → texto propio
+       "tamanoNombre": 10                            → tamaño propio del nombre
+       ================================================================ */
+
+    const $ = (id) => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    const id = (params.get("id") || "").trim().toLowerCase();
+    const modoAjustar = params.has("ajustar");
+    const video = $("video");
+    let inv = null;
+    const mostradas = new Set();
+
+    document.documentElement.style.setProperty("--proporcion", CONFIG.proporcion);
+    function unidad() { $("marco").style.setProperty("--u", ($("marco").clientWidth / 100) + "px"); }
+    unidad(); addEventListener("resize", unidad);
+    $("boton").href = CONFIG.linkBoton;
+
+    function maquetar() {
+      const C = CONFIG;
+      const ancho = $("marco").clientWidth;
+      const u = ancho / 100;               // 1 % del ancho del video, en px
+      $("marco").style.setProperty("--u", u + "px");
+      const b = $("bloque");
+      b.style.top = C.zona.desde + "%";
+      b.style.bottom = (100 - C.zona.hasta) + "%";
+
+      $("mensaje").style.fontSize = (C.tamanoMensaje) * u + "px";
+      $("cupos").style.fontSize = (C.tamanoCupos) * u + "px";
+      $("boton").style.fontSize = (C.tamanoBoton) * u + "px";
+      $("nombre").style.marginTop = (C.espacioMensajeNombre) * u + "px";
+      $("cupos").style.marginTop = (C.espacioNombreCupos) * u + "px";
+      $("boton").style.marginTop = (C.espacioCuposBoton) * u + "px";
+
+      // Nombre: una línea, achicándolo lo justo. Si quedaría muy pequeño, dos líneas.
+      const n = $("nombre");
+      const base = inv.tamanoNombre ?? C.tamanoNombre;
+      n.classList.remove("dos-lineas");
+      n.style.fontSize = (base) * u + "px";
+      const disponible = ancho * 0.9;
+      const real = n.scrollWidth;
+      if (real > disponible) {
+        const ajustado = base * disponible / real;
+        if (ajustado >= base * 0.62) {
+          n.style.fontSize = (ajustado) * u + "px";
+        } else {
+          // Nombre muy largo: dos renglones parejos, del tamaño justo para que quepan
+          n.classList.add("dos-lineas");
+          n.style.fontSize = (Math.min(base * 0.85, ajustado * 2 * 0.9)) * u + "px";
+          $("cupos").style.marginTop = ((C.espacioNombreCupos + 2.5)) * u + "px";
         }
-        const videoSource = document.getElementById("videoSource");
-        const video = document.getElementById("video");
-        videoSource.src = invitado.cupos > 1 ? "Plural.Mp4.mp4" : "Singular.Mp4.mp4";
-        video.load();
-        document.body.addEventListener("click", () => {
-          video.play();
-        }, { once: true });
-        video.addEventListener("timeupdate", () => {
-          if (video.currentTime >= 22) {
-            const overlay = document.getElementById("overlay");
-            overlay.style.display = "block";
-            overlay.style.animation = "fadeIn 2s ease forwards";
-            const nombreElemento = document.getElementById("nombre");
-            // Excepción para Cata y Sebas
-            if (id === "cata-sebas") {
-              nombreElemento.textContent = "Cata y Sebas";
-              nombreElemento.style.top = "60%";
-            } else {
-              nombreElemento.textContent = invitado.nombre;
-              if (invitado.nombre.length > 8) {
-                nombreElemento.style.top = "57%";
-              } else {
-                nombreElemento.style.top = "62%";
-              }
-            }
-            document.getElementById("texto-cupos").textContent =
-              invitado.cupos === 1 ? "1 cupo" : `${invitado.cupos} cupos`;
-          }
-        });
-        video.addEventListener("ended", () => {
-          video.pause();
-          video.currentTime = video.duration;
-        });
-      } catch (error) {
-        console.log("Error cargando invitado:", error);
       }
+
+      // Saludo de la pantalla inicial: siempre en una línea
+      const s = $("saludo");
+      s.style.fontSize = (12 * u) + "px";
+      if (s.scrollWidth > disponible) s.style.fontSize = ((12 * disponible / s.scrollWidth)) * u + "px";
     }
-    cargarInvitado();
+
+    function mostrar(pieza) {
+      if (mostradas.has(pieza)) return;
+      mostradas.add(pieza);
+      $(pieza).classList.add("visible");
+    }
+    function mostrarTodo() { ["mensaje", "nombre", "cupos", "boton"].forEach(mostrar); }
+
+    function avisar(texto) {
+      document.documentElement.classList.add("crema");
+      $("aviso").textContent = texto;
+      $("aviso").style.display = "flex";
+      $("portada").style.display = "none";
+    }
+
+    async function iniciar() {
+      if (!id) return avisar("Abre el enlace personal que te enviamos para ver tu invitación 💌");
+      let invitados;
+      try {
+        const r = await fetch("invitados.json?v=" + Date.now());
+        invitados = await r.json();
+      } catch (e) {
+        return avisar("No pudimos cargar la invitación. Intenta de nuevo en un momento.");
+      }
+      inv = invitados[id];
+      if (!inv) return avisar("No encontramos esta invitación. Revisa que el enlace esté completo 💌");
+
+      const cupos = Number(inv.cupos) || 1;
+      const lineas = inv.mensaje || (cupos === 1 ? CONFIG.mensajeUno : CONFIG.mensajeVarios);
+      $("mensaje").replaceChildren(...lineas.flatMap((l, i) => i ? [document.createElement("br"), l] : [l]));
+      $("nombre").textContent = inv.nombre;
+      $("cupos").textContent = cupos === 1 ? "1 cupo" : `${cupos} cupos`;
+      $("saludo").textContent = inv.nombre;
+      video.src = inv.video || CONFIG.video;
+
+      maquetar();
+      document.fonts.ready.then(maquetar);
+      addEventListener("resize", maquetar);
+
+      video.addEventListener("timeupdate", () => {
+        const t = video.currentTime, s = CONFIG.segundos;
+        document.documentElement.classList.toggle("crema", t >= CONFIG.segundoFondoCrema);
+        if (t >= s.mensaje) mostrar("mensaje");
+        if (t >= s.nombre) mostrar("nombre");
+        if (t >= s.cupos) mostrar("cupos");
+        if (t >= s.boton) mostrar("boton");
+      });
+      video.addEventListener("ended", mostrarTodo);
+
+      $("portada").addEventListener("click", () => {
+        $("portada").classList.add("oculta");
+        video.play().catch(() => { video.muted = true; video.play(); });
+      }, { once: true });
+
+      if (modoAjustar) prepararPanel();
+    }
+
+    /* ---------- Modo ajustar: ?id=lala&ajustar=1 ---------- */
+    function prepararPanel() {
+      $("panel").style.display = "block";
+      document.documentElement.classList.add("crema");
+      $("plegar").onclick = () => {
+        const c = $("cuerpoPanel"), oculto = c.style.display === "none";
+        c.style.display = oculto ? "block" : "none";
+        $("plegar").textContent = oculto ? "ocultar" : "mostrar";
+      };
+      const C = CONFIG;
+      const campos = [
+        ["Zona: empieza en", () => C.zona.desde, (x) => C.zona.desde = x, 40, 90, 0.5],
+        ["Zona: termina en", () => C.zona.hasta, (x) => C.zona.hasta = x, 60, 100, 0.5],
+        ["Tamaño mensaje", () => C.tamanoMensaje, (x) => C.tamanoMensaje = x, 2, 6, 0.05],
+        ["Tamaño nombre", () => C.tamanoNombre, (x) => C.tamanoNombre = x, 5, 20, 0.1],
+        ["Tamaño cupos", () => C.tamanoCupos, (x) => C.tamanoCupos = x, 2, 8, 0.1],
+        ["Tamaño botón", () => C.tamanoBoton, (x) => C.tamanoBoton = x, 2, 6, 0.1],
+        ["Espacio mensaje–nombre", () => C.espacioMensajeNombre, (x) => C.espacioMensajeNombre = x, -5, 15, 0.5],
+        ["Espacio nombre–cupos", () => C.espacioNombreCupos, (x) => C.espacioNombreCupos = x, -5, 10, 0.5],
+        ["Espacio cupos–botón", () => C.espacioCuposBoton, (x) => C.espacioCuposBoton = x, 0, 20, 0.5]
+      ];
+      const caja = $("controles");
+      campos.forEach(([texto, leer, poner, min, max, paso]) => {
+        const l = document.createElement("label");
+        l.innerHTML = `${texto}: <b>${leer()}</b><input type="range" min="${min}" max="${max}" step="${paso}" value="${leer()}">`;
+        l.querySelector("input").addEventListener("input", (e) => {
+          poner(Number(e.target.value));
+          l.querySelector("b").textContent = leer();
+          maquetar(); escribir();
+        });
+        caja.appendChild(l);
+      });
+      function escribir() {
+        $("salida").value =
+`zona: { desde: ${C.zona.desde}, hasta: ${C.zona.hasta} },
+tamanoMensaje: ${C.tamanoMensaje},
+tamanoNombre: ${C.tamanoNombre},
+tamanoCupos: ${C.tamanoCupos},
+tamanoBoton: ${C.tamanoBoton},
+espacioMensajeNombre: ${C.espacioMensajeNombre},
+espacioNombreCupos: ${C.espacioNombreCupos},
+espacioCuposBoton: ${C.espacioCuposBoton},`;
+      }
+      escribir();
+      $("copiar").onclick = () => navigator.clipboard.writeText($("salida").value);
+      $("verAparicion").onclick = () => {
+        mostradas.clear();
+        document.querySelectorAll(".pieza").forEach(p => p.classList.remove("visible"));
+        video.currentTime = Math.max(0, C.segundos.mensaje - 1);
+        video.play().catch(() => { video.muted = true; video.play(); });
+      };
+      $("portada").classList.add("oculta");
+      video.addEventListener("loadedmetadata", () => {
+        video.currentTime = Math.min(video.duration - 0.1, C.segundos.boton + 1);
+      }, { once: true });
+      mostrarTodo();
+    }
+
+    iniciar();
   </script>
 </body>
 </html>
