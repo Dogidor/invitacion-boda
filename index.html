@@ -32,23 +32,28 @@
       -webkit-tap-highlight-color: transparent;
     }
     body {
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: relative;
       height: 100vh;                /* navegadores viejos */
       height: 100dvh;               /* alto real visible en el celular (sin barras) */
     }
-    /* El marco tiene la proporción exacta del video, así todo cae
-       siempre en el mismo punto del video en cualquier pantalla. */
+    /* El marco tiene la proporción exacta del video, así todo cae siempre en el
+       mismo punto del video. Su tamaño y posición los calcula encajar(): llena la
+       pantalla recortando un poco arriba y abajo si hace falta. */
     .marco {
-      position: relative;
-      aspect-ratio: var(--proporcion, 1125 / 2436);
+      position: absolute;
+      left: 0; top: 0;
+      width: 100vw;
       height: 100vh;
-      height: 100dvh;
-      max-width: 100vw;
-      max-height: calc(100vw / var(--proporcion, 0.4618));
       overflow: hidden;
     }
+    /* Si aún queda espacio a los lados, se rellena con un reflejo del borde del video */
+    .lado {
+      position: absolute;
+      top: 0;
+      height: 100%;
+    }
+    #ladoIzq { left: 0; }
+    #ladoDer { right: 0; }
     video {
       position: absolute;
       inset: 0;
@@ -216,6 +221,8 @@
   </style>
 </head>
 <body>
+  <canvas class="lado" id="ladoIzq"></canvas>
+  <canvas class="lado" id="ladoDer"></canvas>
   <div class="marco" id="marco">
     <video id="video" playsinline preload="auto"></video>
     <div id="bloque">
@@ -285,6 +292,9 @@
       espacioMensajeCupos: 4,
       espacioCuposBoton: 7,
 
+      // Cuánto se puede recortar el video (arriba + abajo) para llenar la pantalla sin franjas
+      recorteMaximo: 0.08,
+
       // Segundo del video en que aparece cada pieza
       segundos: { nombre: 22, mensaje: 23.5, cupos: 25.5, boton: 27 },
       segundoFondoCrema: 3,         // cuando se abre el sobre, las franjas pasan de verde a crema
@@ -303,9 +313,50 @@
     let inv = null;
     const mostradas = new Set();
 
-    document.documentElement.style.setProperty("--proporcion", CONFIG.proporcion);
-    function unidad() { $("marco").style.setProperty("--u", ($("marco").clientWidth / 100) + "px"); }
-    unidad(); addEventListener("resize", unidad);
+    // Tamaño y posición del video en la pantalla
+    let recorte = 0;   // fracción del alto del video que queda fuera, abajo (y arriba)
+    let geo = null;    // medidas del video en pantalla, para los lados
+    function encajar() {
+      const vw = innerWidth, vh = innerHeight, r = CONFIG.proporcion;
+      let w, h;
+      if (vw / vh > r) { h = vh; w = vh * r; } else { w = vw; h = vw / r; }  // video completo
+      const llenar = Math.max(vw / w, vh / h);                                // escala para llenar
+      const escala = Math.min(llenar, 1 + CONFIG.recorteMaximo);
+      w *= escala; h *= escala;
+      const x = (vw - w) / 2, y = (vh - h) / 2;
+      const m = $("marco");
+      Object.assign(m.style, { width: w + "px", height: h + "px", left: x + "px", top: y + "px" });
+      m.style.setProperty("--u", (w / 100) + "px");
+      recorte = Math.max(0, -y) / h;
+      const lado = Math.max(0, Math.ceil(x));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      ["ladoIzq", "ladoDer"].forEach((idLado) => {
+        const c = $(idLado);
+        c.style.width = lado + "px";
+        c.width = Math.max(1, Math.round(lado * dpr));
+        c.height = Math.round(vh * dpr);
+      });
+      geo = { lado, w, h, y, dpr };
+      pintarLados();
+    }
+    encajar();
+    addEventListener("resize", encajar);
+
+    // Si quedan espacios a los lados, se rellenan con un reflejo en espejo del borde
+    // del video, que se mueve con él: así no se ven franjas ni líneas.
+    function pintarLados() {
+      const g = geo;
+      if (!g || g.lado < 1 || video.readyState < 2) return;
+      const vW = video.videoWidth, vH = video.videoHeight;
+      const sw = Math.min(vW / 2, g.lado * vW / g.w);   // ancho del borde a reflejar, en px del video
+      [["ladoIzq", 0], ["ladoDer", vW - sw]].forEach(([idLado, sx]) => {
+        const c = $(idLado), ctx = c.getContext("2d");
+        ctx.setTransform(-g.dpr, 0, 0, g.dpr, g.lado * g.dpr, 0);   // espejo horizontal
+        ctx.drawImage(video, sx, 0, sw, vH, 0, g.y, g.lado, g.h);
+      });
+    }
+    (function bucle() { if (!video.paused) pintarLados(); requestAnimationFrame(bucle); })();
+    video.addEventListener("seeked", pintarLados);
     $("boton").href = CONFIG.linkBoton;
 
     function maquetar() {
@@ -315,7 +366,8 @@
       $("marco").style.setProperty("--u", u + "px");
       const b = $("bloque");
       b.style.top = C.zona.desde + "%";
-      b.style.bottom = (100 - C.zona.hasta) + "%";
+      // que el botón nunca quede en la parte recortada
+      b.style.bottom = Math.max(100 - C.zona.hasta, recorte * 100 + 3) + "%";
 
       $("mensaje").style.fontSize = (C.tamanoMensaje) * u + "px";
       $("cupos").style.fontSize = (C.tamanoCupos) * u + "px";
@@ -380,6 +432,8 @@
       maquetar();
       document.fonts.ready.then(maquetar);
       addEventListener("resize", maquetar);
+      video.addEventListener("loadeddata", pintarLados);
+      video.addEventListener("loadeddata", encajar);
 
       video.addEventListener("timeupdate", () => {
         const t = video.currentTime, s = CONFIG.segundos;
