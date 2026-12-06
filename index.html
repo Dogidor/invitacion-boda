@@ -88,6 +88,8 @@
       font-family: var(--letra-nombre);
       color: var(--color-nombre);
       font-weight: normal;
+      /* negrilla: la letra solo viene en un grosor, así que se engrosa con un contorno del mismo color */
+      -webkit-text-stroke: .045em var(--color-nombre);
       line-height: 1.35;
       white-space: nowrap;
       max-width: 92%;
