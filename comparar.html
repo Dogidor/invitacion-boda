@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Comparar letras de los nombres</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Great+Vibes&family=Allura&family=Gilda+Display&display=swap" rel="stylesheet">
+  <style>
+    :root { --texto: #9a4f4f; --verde: #86a364; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f6f3ee; color: #4a4a4a; font-family: 'Gilda Display', serif; padding: 16px 12px 40px; }
+    h1 { font-size: 20px; text-align: center; margin: 4px 0 4px; color: var(--texto); font-weight: normal; letter-spacing: .04em; }
+    .nota { text-align: center; font-size: 13px; color: #777; margin: 0 0 18px; }
+    .cabeza, .fila { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 1000px; margin: 0 auto; }
+    .cabeza { position: sticky; top: 0; background: #f6f3ee; padding: 6px 0; z-index: 2; }
+    .cabeza div { text-align: center; font-size: 14px; color: var(--texto); }
+    .cabeza small { display: block; color: #888; font-size: 11px; }
+    .invitado { max-width: 1000px; margin: 22px auto 6px; font-size: 13px; color: #888; letter-spacing: .05em; }
+    /* Cada tarjeta es la invitación en pequeño, con las mismas medidas que la real */
+    .tarjeta { position: relative; aspect-ratio: 1125 / 2436; background: #efebe4 center / cover; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.12); cursor: zoom-in; }
+    .tarjeta.grande { position: fixed; z-index: 10; top: 50%; left: 50%; transform: translate(-50%, -50%); height: 96vh; width: auto; border-radius: 0; cursor: zoom-out; box-shadow: 0 0 0 100vmax rgba(0,0,0,.55); }
+    .bloque { position: absolute; left: 0; right: 0; top: 58.5%; bottom: 5%; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; text-align: center; }
+    .nombre { margin: 0; color: var(--verde); font-weight: normal; line-height: 1.35; white-space: nowrap; max-width: 92%; }
+    .nombre.dos { white-space: normal; line-height: 1.2; text-wrap: balance; }
+    .mensaje { margin: 0; color: var(--texto); font-family: 'Gilda Display', serif; line-height: 1.78; letter-spacing: .1em; }
+    .cupos { margin: 0; color: var(--texto); font-family: 'Gilda Display', serif; letter-spacing: .14em; }
+    .boton { background: rgba(134,163,100,.62); border: 1px solid rgba(255,255,255,.55); color: #fff; border-radius: 999px; padding: .5em 1.5em; font-family: 'Gilda Display', serif; letter-spacing: .04em; white-space: nowrap; }
+    .cargando { text-align: center; color: #999; margin: 40px; }
+  </style>
+</head>
+<body>
+  <h1>Letra de los nombres · 3 propuestas</h1>
+  <p class="nota">Toca una tarjeta para verla en grande; tócala otra vez para volver.</p>
+  <div class="cabeza" id="cabeza"></div>
+  <div id="lista"><p class="cargando">Cargando…</p></div>
+  <video id="video" src="video.mp4" muted playsinline preload="auto" style="display:none"></video>
+
+  <script>
+    // Las 3 propuestas de letra para el nombre (con su grosor y tamaño propios)
+    const LETRAS = [
+      { nombre: "A · Pinyon Script", detalle: "la actual, con negrilla suave", familia: "'Pinyon Script'", tamano: 10.5, contorno: ".018em", espacio: "0" },
+      { nombre: "B · Great Vibes", detalle: "más redonda y fluida", familia: "'Great Vibes'", tamano: 11.5, contorno: "0", espacio: ".2em" },
+      { nombre: "C · Allura", detalle: "fina y alargada, tipo firma", familia: "'Allura'", tamano: 12, contorno: "0", espacio: "0" }
+    ];
+    const INVITADOS = ["david-gonzalez-y-maria-jose-gonzalez", "familia-galindo-mojica", "adriana"];
+    const MENSAJE_UNO = ["Esta historia no sería la misma sin ti.", "Por eso, nos hace mucha ilusión que nos", "acompañes a celebrar nuestro gran día,", "y hemos reservado para ti:"];
+    const MENSAJE_VARIOS = ["Esta historia no sería la misma sin", "ustedes. Por eso, nos hace mucha ilusión", "que nos acompañen a celebrar nuestro", "gran día, y hemos reservado:"];
+
+    const $ = (id) => document.getElementById(id);
+    $("cabeza").innerHTML = LETRAS.map(l => `<div>${l.nombre}<small>${l.detalle}</small></div>`).join("");
+
+    // Imagen del final del video (la foto en el arco), tomada del mismo video de la invitación
+    function fotoFinal() {
+      return new Promise((listo) => {
+        const v = $("video");
+        v.addEventListener("loadedmetadata", () => { v.currentTime = Math.min(v.duration - 0.2, 30); }, { once: true });
+        v.addEventListener("seeked", () => {
+          const c = document.createElement("canvas");
+          c.width = v.videoWidth; c.height = v.videoHeight;
+          c.getContext("2d").drawImage(v, 0, 0);
+          listo(c.toDataURL("image/jpeg", 0.85));
+        }, { once: true });
+      });
+    }
+
+    // Acomoda una tarjeta igual que la invitación real: nombre en una línea o en dos si es largo
+    function maquetar(t) {
+      const u = t.clientWidth / 100, l = LETRAS[t.dataset.letra];
+      const n = t.querySelector(".nombre");
+      t.querySelector(".mensaje").style.fontSize = 3.75 * u + "px";
+      t.querySelector(".cupos").style.fontSize = 4 * u + "px";
+      t.querySelector(".cupos").style.marginTop = 3 * u + "px";
+      t.querySelector(".boton").style.fontSize = 3.2 * u + "px";
+      n.classList.remove("dos");
+      n.style.fontSize = l.tamano * u + "px";
+      const disponible = t.clientWidth * 0.88, real = n.scrollWidth;
+      if (real > disponible) {
+        const ajustado = l.tamano * disponible / real;
+        if (ajustado >= l.tamano * 0.8) n.style.fontSize = ajustado * u + "px";
+        else { n.classList.add("dos"); n.style.fontSize = Math.min(l.tamano * 0.82, ajustado * 2 * 0.88) * u + "px"; }
+      }
+    }
+
+    async function iniciar() {
+      const [lista, foto] = await Promise.all([fetch("invitados.json?v=" + Date.now()).then(r => r.json()), fotoFinal()]);
+      await document.fonts.ready;
+      $("lista").innerHTML = INVITADOS.map(id => {
+        const inv = lista[id]; if (!inv) return "";
+        const cupos = Number(inv.cupos) || 1;
+        const mensaje = (cupos === 1 ? MENSAJE_UNO : MENSAJE_VARIOS).join("<br>");
+        const tarjetas = LETRAS.map((l, i) => `
+          <div class="tarjeta" data-letra="${i}" style="background-image:url(${foto})">
+            <div class="bloque">
+              <h2 class="nombre" style="font-family:${l.familia}, cursive; -webkit-text-stroke:${l.contorno} var(--verde); word-spacing:${l.espacio}">${inv.nombre}</h2>
+              <div><p class="mensaje">${mensaje}</p><p class="cupos">${cupos === 1 ? "1 cupo" : cupos + " cupos"}</p></div>
+              <span class="boton">Ver más información</span>
+            </div>
+          </div>`).join("");
+        return `<p class="invitado">${inv.nombre}</p><div class="fila">${tarjetas}</div>`;
+      }).join("");
+      const todas = [...document.querySelectorAll(".tarjeta")];
+      todas.forEach(maquetar);
+      addEventListener("resize", () => todas.forEach(maquetar));
+      todas.forEach(t => t.addEventListener("click", () => {
+        const abrir = !t.classList.contains("grande");
+        todas.forEach(o => o.classList.remove("grande"));
+        if (abrir) t.classList.add("grande");
+        requestAnimationFrame(() => maquetar(t));
+      }));
+    }
+    iniciar();
+  </script>
+</body>
+</html>
