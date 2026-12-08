@@ -84,8 +84,11 @@
       }
     }
 
+    const inv0 = (lista) => INVITADOS.map(id => (lista[id] || {}).nombre || "").join(" ");
     async function iniciar() {
       const [lista, foto] = await Promise.all([fetch("invitados.json?v=" + Date.now()).then(r => r.json()), fotoFinal()]);
+      // carga cada letra antes de medir, para que ningún nombre quede cortado
+      await Promise.all(LETRAS.map(l => document.fonts.load(`20px ${l.familia}`, inv0(lista)).catch(() => {})));
       await document.fonts.ready;
       $("lista").innerHTML = INVITADOS.map(id => {
         const inv = lista[id]; if (!inv) return "";
@@ -104,6 +107,8 @@
       const todas = [...document.querySelectorAll(".tarjeta")];
       todas.forEach(maquetar);
       addEventListener("resize", () => todas.forEach(maquetar));
+      document.fonts.addEventListener("loadingdone", () => todas.forEach(maquetar));
+      setTimeout(() => todas.forEach(maquetar), 1500);
       todas.forEach(t => t.addEventListener("click", () => {
         const abrir = !t.classList.contains("grande");
         todas.forEach(o => o.classList.remove("grande"));
