@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
   <title>Comparar letras de los nombres</title>
-  <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Great+Vibes&family=Allura&family=Gilda+Display&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Petit+Formal+Script&family=Alex+Brush&family=Imperial+Script&family=Gilda+Display&display=swap" rel="stylesheet">
   <style>
     :root { --texto: #9a4f4f; --verde: #86a364; }
     * { box-sizing: border-box; }
     body { margin: 0; background: #f6f3ee; color: #4a4a4a; font-family: 'Gilda Display', serif; padding: 16px 12px 40px; }
     h1 { font-size: 20px; text-align: center; margin: 4px 0 4px; color: var(--texto); font-weight: normal; letter-spacing: .04em; }
     .nota { text-align: center; font-size: 13px; color: #777; margin: 0 0 18px; }
-    .cabeza, .fila { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 1000px; margin: 0 auto; }
+    .cabeza, .fila { display: grid; grid-template-columns: repeat(var(--columnas, 4), minmax(0, 1fr)); gap: 8px; max-width: 1200px; margin: 0 auto; }
     .cabeza { position: sticky; top: 0; background: #f6f3ee; padding: 6px 0; z-index: 2; }
     .cabeza div { text-align: center; font-size: 14px; color: var(--texto); }
     .cabeza small { display: block; color: #888; font-size: 11px; }
@@ -30,24 +30,26 @@
   </style>
 </head>
 <body>
-  <h1>Letra de los nombres · 3 propuestas</h1>
+  <h1>Letra de los nombres · parecidas a la actual</h1>
   <p class="nota">Toca una tarjeta para verla en grande; tócala otra vez para volver.</p>
   <div class="cabeza" id="cabeza"></div>
   <div id="lista"><p class="cargando">Cargando…</p></div>
   <video id="video" src="video.mp4" muted playsinline preload="auto" style="display:none"></video>
 
   <script>
-    // Las 3 propuestas de letra para el nombre (con su grosor y tamaño propios)
+    // Las propuestas de letra para el nombre (con su grosor y tamaño propios)
     const LETRAS = [
-      { nombre: "A · Pinyon Script", detalle: "la actual, con negrilla suave", familia: "'Pinyon Script'", tamano: 10.5, contorno: ".018em", espacio: "0" },
-      { nombre: "B · Great Vibes", detalle: "más redonda y fluida", familia: "'Great Vibes'", tamano: 11.5, contorno: "0", espacio: ".2em" },
-      { nombre: "C · Allura", detalle: "fina y alargada, tipo firma", familia: "'Allura'", tamano: 12, contorno: "0", espacio: "0" }
+      { nombre: "A · Pinyon Script", detalle: "la actual", familia: "'Pinyon Script'", tamano: 10.5, contorno: ".018em", espacio: "0" },
+      { nombre: "B · Petit Formal Script", detalle: "más ordenada y legible", familia: "'Petit Formal Script'", tamano: 8.5, contorno: ".018em", espacio: "0" },
+      { nombre: "C · Alex Brush", detalle: "trazo de pincel, más suelta", familia: "'Alex Brush'", tamano: 11, contorno: ".018em", espacio: ".05em" },
+      { nombre: "D · Imperial Script", detalle: "caligrafía clásica con adornos", familia: "'Imperial Script'", tamano: 12, contorno: ".018em", espacio: ".15em" }
     ];
     const INVITADOS = ["david-gonzalez-y-maria-jose-gonzalez", "familia-galindo-mojica", "adriana"];
     const MENSAJE_UNO = ["Esta historia no sería la misma sin ti.", "Por eso, nos hace mucha ilusión que nos", "acompañes a celebrar nuestro gran día,", "y hemos reservado para ti:"];
     const MENSAJE_VARIOS = ["Esta historia no sería la misma sin", "ustedes. Por eso, nos hace mucha ilusión", "que nos acompañen a celebrar nuestro", "gran día, y hemos reservado:"];
 
     const $ = (id) => document.getElementById(id);
+    document.documentElement.style.setProperty("--columnas", LETRAS.length);
     $("cabeza").innerHTML = LETRAS.map(l => `<div>${l.nombre}<small>${l.detalle}</small></div>`).join("");
 
     // Imagen del final del video (la foto en el arco), tomada del mismo video de la invitación
