@@ -17,8 +17,8 @@
       --fondo-sobre: #7f8670;      /* franjas mientras se ve el sobre verde del inicio */
       --color-texto: #9a4f4f;      /* rosa viejo del texto del video */
       --color-nombre: #86a364;     /* verde de "Andres & Natalia" */
-      --color-boton: rgba(134, 163, 100, .62);   /* verde con transparencia */
-      --color-boton-hover: rgba(134, 163, 100, .8);
+      --color-boton: rgba(112, 140, 84, .92);    /* verde más intenso, para que el botón no se pierda */
+      --color-boton-hover: rgba(98, 124, 72, .97);
       --letra-nombre: 'Italianno', cursive;  /* caligrafía de los nombres */
       --letra-texto: 'Gilda Display', serif;  /* la misma del video */
     }
@@ -100,7 +100,11 @@
       font-family: var(--letra-texto);
       color: var(--color-texto);
       letter-spacing: .14em;
+      -webkit-text-stroke: .03em var(--color-texto);   /* negrilla: la letra viene en un solo grosor */
     }
+    /* Última imagen del video, fija, para que no desaparezca al cambiar de pestaña y volver */
+    #cuadroFinal { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+    #cuadroFinal.visible { display: block; }
     #boton {
       pointer-events: auto;
       background: var(--color-boton);           /* verde con transparencia */
@@ -208,6 +212,7 @@
   <canvas class="lado" id="ladoDer"></canvas>
   <div class="marco" id="marco">
     <video id="video" playsinline preload="auto"></video>
+    <canvas id="cuadroFinal"></canvas>
     <div id="bloque">
       <h1 id="nombre" class="pieza"></h1>
       <div id="grupoTexto">
@@ -254,7 +259,7 @@
         "Esta historia no sería la misma sin",
         "ustedes. Por eso, nos hace mucha ilusión",
         "que nos acompañen a celebrar nuestro",
-        "gran día, y hemos reservado:"
+        "gran día, y hemos reservado para ustedes:"
       ],
       linkBoton: "https://platypus-497yjd.my.canva.site/boda-feliz-andres-natalia",
 
@@ -265,7 +270,7 @@
       tamanoMensaje: 3.75,          // igual al texto que tenía el video
       tamanoNombre: 13,             // se achica solo si el nombre no cabe
       tamanoCupos: 4,
-      tamanoBoton: 3.2,
+      tamanoBoton: 3.8,
 
       // Espacios entre piezas (% del ancho del video)
       espacioMinimo: 2.5,             // el espacio entre piezas se reparte igual; este es el mínimo
@@ -431,13 +436,30 @@
 
       video.addEventListener("timeupdate", () => {
         const t = video.currentTime, s = CONFIG.segundos;
-        document.documentElement.classList.toggle("crema", t >= CONFIG.segundoFondoCrema);
+        if (t >= CONFIG.segundoFondoCrema) document.documentElement.classList.add("crema");
         if (t >= s.nombre) mostrar("nombre");
         if (t >= s.mensaje) mostrar("mensaje");
         if (t >= s.cupos) mostrar("cupos");
         if (t >= s.boton) mostrar("boton");
       });
-      video.addEventListener("ended", mostrarTodo);
+      // Al terminar, la última imagen queda fija en un lienzo: si el celular descarga el video
+      // al cambiar de pestaña, al volver la invitación sigue completa
+      function fijarFinal() {
+        if (video.readyState < 2) return;
+        const c = $("cuadroFinal");
+        c.width = video.videoWidth; c.height = video.videoHeight;
+        c.getContext("2d").drawImage(video, 0, 0);
+        c.classList.add("visible");
+        pintarLados();
+        mostrarTodo();
+      }
+      video.addEventListener("ended", fijarFinal);
+      // Al volver a la pestaña: si el video quedó a medias, sigue; si ya terminó, se ve el final fijo
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState !== "visible" || !abierta) return;
+        if (video.ended || $("cuadroFinal").classList.contains("visible")) { mostrarTodo(); return; }
+        if (video.paused) video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
+      });
 
       // El video queda quieto en el sobre hasta que la persona toca la pantalla (el sello brilla)
       let abierta = false;
