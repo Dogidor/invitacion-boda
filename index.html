@@ -71,7 +71,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-evenly;   /* mismo espacio entre foto, nombre, texto, botón y borde */
+      justify-content: flex-start;     /* los espacios los reparte maquetar(): iguales, con un tope */
       text-align: center;
       pointer-events: none;
     }
@@ -273,7 +273,8 @@
       tamanoBoton: 3.8,
 
       // Espacios entre piezas (% del ancho del video)
-      espacioMinimo: 2.5,             // el espacio entre piezas se reparte igual; este es el mínimo
+      espacioMinimo: 3.2,             // el espacio entre piezas se reparte igual; este es el mínimo
+      espacioMaximo: 4,           // y este el máximo (si sobra lugar, todo sube en vez de separarse)
       espacioMensajeCupos: 3,
 
       // Cuánto se puede recortar el video (arriba + abajo) para llenar la pantalla sin franjas
@@ -354,12 +355,21 @@
 
     // Acomoda todo; si no cabe entre la foto y el borde de abajo, lo achica un poco
     function maquetar() {
+      const b = $("bloque"), unidad = $("marco").clientWidth / 100;
+      let alto = 0;
       for (let f = 1; f >= 0.78; f -= 0.04) {
+        b.style.paddingTop = "0px"; $("grupoTexto").style.marginTop = "0px"; $("boton").style.marginTop = "0px";
         maquetarCon(f);
-        const alto = $("boton").getBoundingClientRect().bottom - $("nombre").getBoundingClientRect().top;
-        const aireMinimo = 4 * CONFIG.espacioMinimo * $("marco").clientWidth / 100;   // 4 espacios entre piezas
-        if (alto + aireMinimo <= $("bloque").clientHeight + 1) break;
+        alto = $("boton").getBoundingClientRect().bottom - $("nombre").getBoundingClientRect().top;
+        const aireMinimo = 4 * CONFIG.espacioMinimo * unidad;   // 4 espacios entre piezas
+        if (alto + aireMinimo <= b.clientHeight + 1) break;
       }
+      // Espacios iguales entre foto, nombre, texto y botón, pero sin pasar de un tope: si el nombre
+      // ocupa una sola línea, todo sube un poco en vez de quedar muy separado
+      const espacio = Math.max(0, Math.min((b.clientHeight - alto) / 4, CONFIG.espacioMaximo * unidad));
+      b.style.paddingTop = espacio + "px";
+      $("grupoTexto").style.marginTop = espacio + "px";
+      $("boton").style.marginTop = espacio + "px";
     }
     function maquetarCon(f) {
       const C = CONFIG;
