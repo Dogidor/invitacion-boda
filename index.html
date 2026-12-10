@@ -89,7 +89,7 @@
       color: var(--color-nombre);
       font-weight: normal;
       /* negrilla: la letra solo viene en un grosor, así que se engrosa con un contorno del mismo color */
-      -webkit-text-stroke: .018em var(--color-nombre);
+      -webkit-text-stroke: .01em var(--color-nombre);
       word-spacing: .05em;
       line-height: 1.35;
       white-space: nowrap;
@@ -382,7 +382,7 @@
       const ajuste = CONFIG.ajusteNombre * parseFloat($("nombre").style.fontSize);
       b.style.paddingTop = (espacio + ajuste) + "px";
       $("grupoTexto").style.marginTop = Math.max(0, espacio - ajuste) + "px";
-      $("boton").style.marginTop = espacio + "px";
+      $("boton").style.marginTop = (espacio + ajuste) + "px";   // mismo aire visual que entre nombre y texto
     }
     function maquetarCon(f) {
       const C = CONFIG;
