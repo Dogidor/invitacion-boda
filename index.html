@@ -156,6 +156,9 @@
     }
     #portada.oculta { opacity: 0; pointer-events: none; }
     html.crema, html.crema body { background: var(--fondo); }
+    /* Pantalla ancha: la invitación como tarjeta al centro, con una sombra suave */
+    html.ancho .marco { box-shadow: 0 0 40px rgba(60, 50, 40, .18); }
+    html.ancho.crema, html.ancho.crema body { background: #e7e1d6; }
 
     #aviso {
       display: none;
@@ -275,6 +278,7 @@
       // Espacios entre piezas (% del ancho del video)
       espacioMinimo: 3.2,             // el espacio entre piezas se reparte igual; este es el mínimo
       espacioMaximo: 4,           // y este el máximo (si sobra lugar, todo sube en vez de separarse)
+      ajusteNombre: 0.16,           // cuánto se baja el nombre (en proporción a su tamaño) para verse centrado
       espacioMensajeCupos: 3,
 
       // Cuánto se puede recortar el video (arriba + abajo) para llenar la pantalla sin franjas
@@ -319,11 +323,17 @@
       Object.assign(m.style, { width: w + "px", height: h + "px", left: x + "px", top: y + "px" });
       m.style.setProperty("--u", (w / 100) + "px");
       recorte = Math.max(0, -y) / h;
-      const lado = Math.max(0, x);
+      // En celular los lados son angostos y se rellenan con un reflejo del video. En pantallas
+      // anchas (computador, tableta acostada) el reflejo se vería raro: ahí la invitación queda
+      // como una tarjeta al centro, sobre un fondo liso del mismo color
+      const ancho = x > w * 0.12;
+      document.documentElement.classList.toggle("ancho", ancho);
+      const lado = ancho ? 0 : Math.max(0, x);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       ["ladoIzq", "ladoDer"].forEach((idLado) => {
         const c = $(idLado);
         c.style.width = lado + "px";
+        c.style.display = lado ? "block" : "none";
         c.width = Math.max(1, Math.round(lado * dpr));
         c.height = Math.round(vh * dpr);
       });
@@ -367,8 +377,11 @@
       // Espacios iguales entre foto, nombre, texto y botón, pero sin pasar de un tope: si el nombre
       // ocupa una sola línea, todo sube un poco en vez de quedar muy separado
       const espacio = Math.max(0, Math.min((b.clientHeight - alto) / 4, CONFIG.espacioMaximo * unidad));
-      b.style.paddingTop = espacio + "px";
-      $("grupoTexto").style.marginTop = espacio + "px";
+      // Ajuste a ojo: la letra caligráfica deja poco aire arriba y mucho abajo dentro de su caja,
+      // así que el nombre se baja un poco para que se vea centrado entre la foto y el texto
+      const ajuste = CONFIG.ajusteNombre * parseFloat($("nombre").style.fontSize);
+      b.style.paddingTop = (espacio + ajuste) + "px";
+      $("grupoTexto").style.marginTop = Math.max(0, espacio - ajuste) + "px";
       $("boton").style.marginTop = espacio + "px";
     }
     function maquetarCon(f) {
