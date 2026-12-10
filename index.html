@@ -111,7 +111,7 @@
       border: 1px solid rgba(134, 163, 100, .85);
       color: var(--color-boton);
       border-radius: 999px;
-      padding: .5em 1.5em;
+      padding: .42em 1.2em;
       text-decoration: none;
       font-family: var(--letra-texto);
       letter-spacing: .06em;
@@ -126,6 +126,9 @@
       100% { box-shadow: 0 0 0 0 rgba(134, 163, 100, 0); }
     }
     #boton:hover { background: var(--color-boton-hover); }
+    /* área de toque más grande que el dibujo, para que sea fácil tocarlo con el dedo */
+    #boton { position: relative; }
+    #boton::before { content: ""; position: absolute; inset: -12px -10px; }
 
     /* Pantalla inicial: solo el sobre. El sello brilla suave para invitar a tocar
        (los celulares no dejan sonar la música sin un toque). */
@@ -267,7 +270,7 @@
       tamanoMensaje: 3.75,          // igual al texto que tenía el video
       tamanoNombre: 13,             // se achica solo si el nombre no cabe
       tamanoCupos: 4,
-      tamanoBoton: 3.8,
+      tamanoBoton: 3.3,
 
       // Espacios entre piezas (% del ancho del video)
       espacioMinimo: 3.2,             // el espacio entre piezas se reparte igual; este es el mínimo
