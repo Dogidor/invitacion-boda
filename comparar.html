@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
-  <title>Comparar letras de los nombres</title>
-  <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Alex+Brush&family=Italianno&family=Arizonia&family=Gilda+Display&display=swap" rel="stylesheet">
+  <title>Comparar estilos del botón</title>
+  <link href="https://fonts.googleapis.com/css2?family=Italianno&family=Gilda+Display&display=swap" rel="stylesheet">
   <style>
     :root { --texto: #9a4f4f; --verde: #86a364; }
     * { box-sizing: border-box; }
@@ -16,90 +16,119 @@
     .cabeza { position: sticky; top: 0; background: #f6f3ee; padding: 6px 0; z-index: 2; }
     .cabeza div { text-align: center; font-size: 14px; color: var(--texto); }
     .cabeza small { display: block; color: #888; font-size: 11px; }
-    .invitado { max-width: 1000px; margin: 22px auto 6px; font-size: 13px; color: #888; letter-spacing: .05em; }
-    /* Cada tarjeta es la invitación en pequeño, con las mismas medidas que la real */
+    .invitado { max-width: 1200px; margin: 22px auto 6px; font-size: 13px; color: #888; letter-spacing: .05em; }
+    /* Cada tarjeta es la invitación en pequeño, con las mismas medidas y reglas que la real */
     .tarjeta { position: relative; aspect-ratio: 1125 / 2436; background: #efebe4 center / cover; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.12); cursor: zoom-in; }
     .tarjeta.grande { position: fixed; z-index: 10; top: 50%; left: 50%; transform: translate(-50%, -50%); height: 96vh; width: auto; border-radius: 0; cursor: zoom-out; box-shadow: 0 0 0 100vmax rgba(0,0,0,.55); }
-    .bloque { position: absolute; left: 0; right: 0; top: 58.5%; bottom: 5%; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; text-align: center; }
-    .nombre { margin: 0; color: var(--verde); font-weight: normal; line-height: 1.35; white-space: nowrap; max-width: 92%; }
+    .bloque { position: absolute; left: 0; right: 0; top: 58.5%; bottom: 6%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; }
+    .nombre { margin: 0; color: var(--verde); font-family: 'Italianno', cursive; font-weight: normal; line-height: 1.35; white-space: nowrap; max-width: 92%; -webkit-text-stroke: .018em var(--verde); word-spacing: .05em; }
     .nombre.dos { white-space: normal; line-height: 1.2; text-wrap: balance; }
-    .mensaje { margin: 0; color: var(--texto); font-family: 'Gilda Display', serif; line-height: 1.78; letter-spacing: .1em; }
-    .cupos { margin: 0; color: var(--texto); font-family: 'Gilda Display', serif; letter-spacing: .14em; }
-    .boton { background: rgba(134,163,100,.62); border: 1px solid rgba(255,255,255,.55); color: #fff; border-radius: 999px; padding: .5em 1.5em; font-family: 'Gilda Display', serif; letter-spacing: .04em; white-space: nowrap; }
+    .mensaje { margin: 0; color: var(--texto); line-height: 1.78; letter-spacing: .1em; }
+    .cupos { margin: 0; color: var(--texto); letter-spacing: .14em; -webkit-text-stroke: .03em var(--texto); }
+
+    /* ---- Los estilos de botón ---- */
+    .boton { font-family: 'Gilda Display', serif; white-space: nowrap; text-decoration: none; display: inline-block; }
+    /* A · contorno rosa: mismo color del texto, sin relleno */
+    .b-rosa { color: var(--texto); border: 1px solid rgba(154, 79, 79, .7); border-radius: 999px; padding: .55em 1.6em; letter-spacing: .12em; text-transform: uppercase; background: rgba(255,255,255,.25); animation: anilloRosa 2.6s ease-in-out infinite; }
+    @keyframes anilloRosa { 0% { box-shadow: 0 0 0 0 rgba(154,79,79,.35); } 70% { box-shadow: 0 0 0 .9em rgba(154,79,79,0); } 100% { box-shadow: 0 0 0 0 rgba(154,79,79,0); } }
+    /* B · contorno verde: el verde del nombre, fino */
+    .b-verde { color: #6f8c52; border: 1px solid rgba(134, 163, 100, .85); border-radius: 999px; padding: .5em 1.5em; letter-spacing: .06em; background: rgba(255,255,255,.3); animation: anilloVerde 2.6s ease-in-out infinite; }
+    @keyframes anilloVerde { 0% { box-shadow: 0 0 0 0 rgba(134,163,100,.4); } 70% { box-shadow: 0 0 0 .9em rgba(134,163,100,0); } 100% { box-shadow: 0 0 0 0 rgba(134,163,100,0); } }
+    /* C · papel: fondo crema claro, borde suave, letra rosa */
+    .b-papel { color: var(--texto); background: rgba(255, 252, 247, .85); border: 1px solid rgba(154, 79, 79, .25); border-radius: 6px; padding: .55em 1.6em; letter-spacing: .08em; box-shadow: 0 1px 4px rgba(120, 90, 70, .12); animation: respira 2.6s ease-in-out infinite; }
+    @keyframes respira { 50% { transform: scale(1.04); box-shadow: 0 2px 10px rgba(120, 90, 70, .2); } }
+    /* D · solo texto, con una línea fina que se dibuja */
+    .b-texto { color: var(--texto); letter-spacing: .12em; padding: .3em .2em; position: relative; }
+    .b-texto::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--texto); transform-origin: left; animation: linea 2.6s ease-in-out infinite; }
+    @keyframes linea { 0% { transform: scaleX(.15); opacity: .4; } 50% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(.15); opacity: .4; } }
     .cargando { text-align: center; color: #999; margin: 40px; }
   </style>
 </head>
 <body>
-  <h1>Letra de los nombres · parecidas a la A y la B</h1>
-  <p class="nota">Toca una tarjeta para verla en grande; tócala otra vez para volver.</p>
+  <h1>Botón «Ver más información» · 4 estilos</h1>
+  <p class="nota">Toca una tarjeta para verla en grande; tócala otra vez para volver. Cada botón tiene su propio efecto suave para invitar a tocarlo.</p>
   <div class="cabeza" id="cabeza"></div>
   <div id="lista"><p class="cargando">Cargando…</p></div>
   <video id="video" src="video.mp4" muted playsinline preload="auto" style="display:none"></video>
 
   <script>
-    // Las propuestas de letra para el nombre (con su grosor y tamaño propios)
-    const LETRAS = [
-      { nombre: "A · Pinyon Script", detalle: "la actual", familia: "'Pinyon Script'", tamano: 10.5, contorno: ".018em", espacio: "0" },
-      { nombre: "B · Alex Brush", detalle: "trazo de pincel, más suelta", familia: "'Alex Brush'", tamano: 11, contorno: ".018em", espacio: ".05em" },
-      { nombre: "C · Italianno", detalle: "como la A, más esbelta", familia: "'Italianno'", tamano: 13, contorno: ".018em", espacio: ".05em" },
-      { nombre: "D · Arizonia", detalle: "como la B, más redonda", familia: "'Arizonia'", tamano: 10.5, contorno: ".018em", espacio: ".05em" }
+    const BOTONES = [
+      { nombre: "A · Contorno rosa", detalle: "del color del texto, en mayúsculas finas", clase: "b-rosa", tamano: 3.1 },
+      { nombre: "B · Contorno verde", detalle: "del color del nombre, fino", clase: "b-verde", tamano: 3.8 },
+      { nombre: "C · Papel", detalle: "crema claro, como una tarjeta", clase: "b-papel", tamano: 3.8 },
+      { nombre: "D · Solo texto", detalle: "con una línea fina que se dibuja", clase: "b-texto", tamano: 3.8 }
     ];
-    const INVITADOS = ["david-gonzalez-y-maria-jose-gonzalez", "familia-galindo-mojica", "valeria-rodriguez-y-juan-e-torres"];
+    const INVITADOS = ["familia-castiblanco-bernal", "david-gonzalez-y-maria-jose-gonzalez"];
     const MENSAJE_UNO = ["Esta historia no sería la misma sin ti.", "Por eso, nos hace mucha ilusión que nos", "acompañes a celebrar nuestro gran día,", "y hemos reservado para ti:"];
-    const MENSAJE_VARIOS = ["Esta historia no sería la misma sin", "ustedes. Por eso, nos hace mucha ilusión", "que nos acompañen a celebrar nuestro", "gran día, y hemos reservado:"];
+    const MENSAJE_VARIOS = ["Esta historia no sería la misma sin", "ustedes. Por eso, nos hace mucha ilusión", "que nos acompañen a celebrar nuestro", "gran día, y hemos reservado para ustedes:"];
 
     const $ = (id) => document.getElementById(id);
-    document.documentElement.style.setProperty("--columnas", LETRAS.length);
-    $("cabeza").innerHTML = LETRAS.map(l => `<div>${l.nombre}<small>${l.detalle}</small></div>`).join("");
+    document.documentElement.style.setProperty("--columnas", BOTONES.length);
+    $("cabeza").innerHTML = BOTONES.map(b => `<div>${b.nombre}<small>${b.detalle}</small></div>`).join("");
 
-    // Imagen del final del video (la foto en el arco), tomada del mismo video de la invitación
     function fotoFinal() {
       return new Promise((listo) => {
         const v = $("video");
         v.addEventListener("loadedmetadata", () => { v.currentTime = Math.min(v.duration - 0.2, 30); }, { once: true });
-        v.addEventListener("seeked", () => {
+        // a veces la imagen aún no está lista justo al saltar: se reintenta hasta que no salga negra
+        const tomar = (intento) => {
           const c = document.createElement("canvas");
           c.width = v.videoWidth; c.height = v.videoHeight;
-          c.getContext("2d").drawImage(v, 0, 0);
+          const ctx = c.getContext("2d");
+          ctx.drawImage(v, 0, 0);
+          const p = ctx.getImageData(c.width >> 1, c.height * 0.8 | 0, 1, 1).data;
+          if (p[0] + p[1] + p[2] < 60 && intento < 15) return setTimeout(() => tomar(intento + 1), 200);
           listo(c.toDataURL("image/jpeg", 0.85));
-        }, { once: true });
+        };
+        v.addEventListener("seeked", () => tomar(0), { once: true });
       });
     }
 
-    // Acomoda una tarjeta igual que la invitación real: nombre en una línea o en dos si es largo
-    function maquetar(t) {
-      const u = t.clientWidth / 100, l = LETRAS[t.dataset.letra];
+    // Mismas reglas que la invitación: nombre en una o dos líneas, espacios iguales con mínimo y máximo
+    function maquetarCon(t, f) {
+      const u = t.clientWidth / 100 * f;
       const n = t.querySelector(".nombre");
       t.querySelector(".mensaje").style.fontSize = 3.75 * u + "px";
       t.querySelector(".cupos").style.fontSize = 4 * u + "px";
       t.querySelector(".cupos").style.marginTop = 3 * u + "px";
-      t.querySelector(".boton").style.fontSize = 3.2 * u + "px";
+      t.querySelector(".boton").style.fontSize = BOTONES[t.dataset.boton].tamano * u + "px";
       n.classList.remove("dos");
-      n.style.fontSize = l.tamano * u + "px";
+      n.style.fontSize = 13 * u + "px";
       const disponible = t.clientWidth * 0.88, real = n.scrollWidth;
       if (real > disponible) {
-        const ajustado = l.tamano * disponible / real;
-        if (ajustado >= l.tamano * 0.8) n.style.fontSize = ajustado * u + "px";
-        else { n.classList.add("dos"); n.style.fontSize = Math.min(l.tamano * 0.82, ajustado * 2 * 0.88) * u + "px"; }
+        const ajustado = 13 * disponible / real;
+        if (ajustado >= 13 * 0.8) n.style.fontSize = ajustado * u + "px";
+        else { n.classList.add("dos"); n.style.fontSize = Math.min(13 * 0.82, ajustado * 2 * 0.88) * u + "px"; }
       }
     }
+    function maquetar(t) {
+      const b = t.querySelector(".bloque"), grupo = t.querySelector(".grupo"), boton = t.querySelector(".boton"), unidad = t.clientWidth / 100;
+      let alto = 0;
+      for (let f = 1; f >= 0.78; f -= 0.04) {
+        b.style.paddingTop = "0px"; grupo.style.marginTop = "0px"; boton.style.marginTop = "0px";
+        maquetarCon(t, f);
+        alto = boton.offsetTop + boton.offsetHeight - t.querySelector(".nombre").offsetTop;
+        if (alto + 4 * 3.2 * unidad <= b.clientHeight + 1) break;
+      }
+      const espacio = Math.max(0, Math.min((b.clientHeight - alto) / 4, 4 * unidad));
+      b.style.paddingTop = espacio + "px"; grupo.style.marginTop = espacio + "px"; boton.style.marginTop = espacio + "px";
+    }
 
-    const inv0 = (lista) => INVITADOS.map(id => (lista[id] || {}).nombre || "").join(" ");
     async function iniciar() {
       const [lista, foto] = await Promise.all([fetch("invitados.json?v=" + Date.now()).then(r => r.json()), fotoFinal()]);
-      // carga cada letra antes de medir, para que ningún nombre quede cortado
-      await Promise.all(LETRAS.map(l => document.fonts.load(`20px ${l.familia}`, inv0(lista)).catch(() => {})));
+      const nombres = INVITADOS.map(id => (lista[id] || {}).nombre || "").join(" ");
+      await Promise.all(["Italianno", "Gilda Display"].map(f => document.fonts.load(`20px '${f}'`, nombres).catch(() => {})));
       await document.fonts.ready;
       $("lista").innerHTML = INVITADOS.map(id => {
         const inv = lista[id]; if (!inv) return "";
         const cupos = Number(inv.cupos) || 1;
         const mensaje = (cupos === 1 ? MENSAJE_UNO : MENSAJE_VARIOS).join("<br>");
-        const tarjetas = LETRAS.map((l, i) => `
-          <div class="tarjeta" data-letra="${i}" style="background-image:url(${foto})">
+        const tarjetas = BOTONES.map((bt, i) => `
+          <div class="tarjeta" data-boton="${i}" style="background-image:url(${foto})">
             <div class="bloque">
-              <h2 class="nombre" style="font-family:${l.familia}, cursive; -webkit-text-stroke:${l.contorno} var(--verde); word-spacing:${l.espacio}">${inv.nombre}</h2>
-              <div><p class="mensaje">${mensaje}</p><p class="cupos">${cupos === 1 ? "1 cupo" : cupos + " cupos"}</p></div>
-              <span class="boton">Ver más información</span>
+              <h2 class="nombre">${inv.nombre}</h2>
+              <div class="grupo"><p class="mensaje">${mensaje}</p><p class="cupos">${cupos === 1 ? "1 cupo" : cupos + " cupos"}</p></div>
+              <span class="boton ${bt.clase}">Ver más información</span>
             </div>
           </div>`).join("");
         return `<p class="invitado">${inv.nombre}</p><div class="fila">${tarjetas}</div>`;
@@ -108,12 +137,11 @@
       todas.forEach(maquetar);
       addEventListener("resize", () => todas.forEach(maquetar));
       document.fonts.addEventListener("loadingdone", () => todas.forEach(maquetar));
-      setTimeout(() => todas.forEach(maquetar), 1500);
       todas.forEach(t => t.addEventListener("click", () => {
         const abrir = !t.classList.contains("grande");
         todas.forEach(o => o.classList.remove("grande"));
         if (abrir) t.classList.add("grande");
-        requestAnimationFrame(() => maquetar(t));
+        requestAnimationFrame(() => todas.forEach(maquetar));
       }));
     }
     iniciar();
